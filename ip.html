@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gacha Banner - Com Animações</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: url('eclipse.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            filter: blur(10px);
+            z-index: -1;
+        }
+
+        .gacha-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(40, 0, 0, 0.85);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(200, 0, 0, 0.7);
+            border: 1px solid #800000;
+            position: relative;
+        }
+
+        .banner-image {
+            width: 100%;
+            height: 450px;
+            background-image: url('image.png');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+        }
+
+        .banner-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #ffcccc;
+        }
+
+        .banner-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 12px;
+            color: #ff9999;
+        }
+
+        .banner-details {
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.5;
+            color: #ffb3b3;
+        }
+
+        .timer {
+            font-size: 15px;
+            margin-top: 12px;
+            color: #ff8080;
+            font-weight: bold;
+        }
+
+        .character-info {
+            padding: 20px;
+            text-align: center;
+            background-color: rgba(80, 0, 0, 0.7);
+            border-bottom: 1px solid #600000;
+        }
+
+        .character-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #ff6666;
+        }
+
+        .character-title {
+            font-size: 16px;
+            opacity: 0.9;
+            font-style: italic;
+            color: #ff9999;
+        }
+
+        .nav-buttons {
+            display: flex;
+            padding: 15px;
+            background-color: rgba(60, 0, 0, 0.8);
+            border-bottom: 1px solid #500000;
+        }
+
+        .nav-button {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: rgba(100, 0, 0, 0.7);
+            margin: 0 5px;
+            border-radius: 5px;
+            border: 1px solid #700000;
+            color: #ffb3b3;
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            background-color: rgba(120, 0, 0, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(200, 0, 0, 0.3);
+        }
+
+        .details-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            background-color: rgba(150, 0, 0, 0.8);
+            border: 1px solid #a00000;
+            border-radius: 5px;
+            color: #ffcccc;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .details-button:hover {
+            background-color: rgba(180, 0, 0, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(200, 0, 0, 0.3);
+        }
+
+        .wish-buttons {
+            display: flex;
+            padding: 25px;
+            background-color: rgba(40, 0, 0, 0.8);
+            justify-content: space-between;
+        }
+
+        .wish-button {
+            background: linear-gradient(to bottom, #d10000, #a00000);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #600000;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wish-button:hover {
+            background: linear-gradient(to bottom, #e10000, #b00000);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #700000;
+        }
+
+        .wish-button:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 0 #600000;
+        }
+
+        .wish-button .icon {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        .wish-button .shine {
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            20% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        .wish-cost {
+            font-size: 15px;
+            margin-top: 8px;
+            text-align: center;
+            color: #ff9999;
+        }
+
+        .uid-display {
+            text-align: center;
+            padding: 12px;
+            font-size: 13px;
+            color: #ff8080;
+            background-color: rgba(60, 0, 0, 0.8);
+            border-top: 1px solid #500000;
+        }
+
+        /* Efeito de overlay escuro */
+        .dark-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Efeito de cometa */
+        .comet {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            filter: blur(10px);
+            transform: scale(0);
+            z-index: 60;
+            display: none;
+        }
+
+        .comet-tail {
+            position: absolute;
+            width: 500px;
+            height: 20px;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0) 100%);
+            transform-origin: left center;
+            transform: rotate(45deg) scaleX(0);
+            z-index: 59;
+            display: none;
+        }
+
+        /* Modal de resultado */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: rgba(60, 0, 0, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 800px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            border: 2px solid #a00000;
+            box-shadow: 0 0 30px rgba(200, 0, 0, 0.7);
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #ff9999;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #ff6666;
+            transform: rotate(90deg);
+        }
+
+        .continue-button {
+            background: linear-gradient(to bottom, #d10000, #a00000);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #600000;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .continue-button:hover {
+            background: linear-gradient(to bottom, #e10000, #b00000);
+            transform: translateY(-2px) translateY(20px);
+            box-shadow: 0 6px 0 #700000;
+        }
+
+        .item-result {
+            margin: 20px auto; /* Centraliza horizontalmente */
+            padding: 20px;
+            background-color: rgba(80, 0, 0, 0.7);
+            border-radius: 10px;
+            border: 1px solid #700000;
+            opacity: 0;
+            transform: scale(0.8);
+            max-width: 300px; /* Largura máxima para o container */
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Centraliza os itens filhos */
+        }
+
+        .item-name {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .item-rarity-5 {
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .item-rarity-4 {
+            color: #ff80bf;
+            text-shadow: 0 0 8px rgba(255, 128, 191, 0.4);
+        }
+
+        .item-rarity-3 {
+            color: #80b3ff;
+            text-shadow: 0 0 6px rgba(128, 179, 255, 0.3);
+        }
+
+        .item-type {
+            font-size: 16px;
+            opacity: 0.9;
+            color: #ffb3b3;
+        }
+
+        .multi-results {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .multi-item {
+            padding: 15px;
+            background-color: rgba(80, 0, 0, 0.7);
+            border-radius: 8px;
+            border: 1px solid #700000;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        .multi-item:hover {
+            transform: scale(1.05) translateY(0);
+            box-shadow: 0 0 15px rgba(200, 0, 0, 0.5);
+        }
+
+        .item-image {
+            width: 100px;
+            height: 100px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin-bottom: 10px;
+            background-size: cover;
+            background-position: center;
+            border: 1px solid #500000;
+        }
+
+        .item-info {
+            text-align: center;
+            width: 100%;
+        }
+
+        .modal-title {
+            color: #ff9999;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        /* Efeitos de brilho para itens raros */
+        .rarity-glow-5 {
+            animation: glow-gold 2s infinite alternate;
+        }
+
+        .rarity-glow-4 {
+            animation: glow-purple 2s infinite alternate;
+        }
+
+        @keyframes glow-gold {
+            from {
+                box-shadow: 0 0 5px #ffd700;
+            }
+            to {
+                box-shadow: 0 0 20px #ffd700, 0 0 30px #ffd700;
+            }
+        }
+
+        @keyframes glow-purple {
+            from {
+                box-shadow: 0 0 5px #ff80bf;
+            }
+            to {
+                box-shadow: 0 0 20px #ff80bf, 0 0 30px #ff80bf;
+            }
+        }
+
+        /* Estrelas de fundo para animação */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+            display: none;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            filter: blur(1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="gacha-container">
+        <div class="banner-image">
+            <button class="details-button">Detalhes</button>
+            <div class="banner-overlay">
+                <div class="banner-title">Fúria do Eclipse</div>
+                <div class="banner-subtitle">Guts - O Espadachim Negro</div>
+                <div class="banner-details">
+                    A cada giro de 10 é garantido pelo menos um personagem de 4 estrelas.
+                    <br>
+                    Evento de 5 estrelas exclusivo, somente durante a duração do banner será possível obter o personagem limitado em seus giros.
+                </div>
+                <div class="timer">Tempo restante: 18 dia(s) 29 hora(s)</div>
+            </div>
+        </div>
+
+        <div class="wish-buttons">
+            <div style="margin-left: 60px;">
+                <button class="wish-button" id="wish-1">
+                    <div class="shine"></div>
+                    <span class="icon">✨</span> Girar x1
+                </button>
+                <div class="wish-cost">x 1</div>
+            </div>
+            <div style="margin-right: 60px;">
+                <button class="wish-button" id="wish-10">
+                    <div class="shine"></div>
+                    <span class="icon">✨✨</span> Girar x10
+                </button>
+                <div class="wish-cost">x 10</div>
+            </div>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="nav-button">400</button>
+            <button class="nav-button">Shop</button>
+            <button class="nav-button">History</button>
+        </div>
+
+        <div class="uid-display">UID: 861059436</div>
+    </div>
+
+    
+
+    <!-- Efeitos de animação -->
+    <div class="dark-overlay" id="dark-overlay"></div>
+    <div class="comet" id="comet"></div>
+    <div class="comet-tail" id="comet-tail"></div>
+    <div class="stars" id="stars"></div>
+
+    <!-- Modal de resultados -->
+    <div class="modal" id="result-modal">
+        <div class="modal-content" id="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 class="modal-title">Wish Results</h2>
+            <div id="single-result">
+                <div class="item-result">
+                    <div class="item-image" style="background-image: url('https://via.placeholder.com/100/ffd700/000000?text=5★')"></div>
+                    <div class="item-info">
+                        <div class="item-name item-rarity-5">Guts - o Espadachim Nigger</div>
+                        <div class="item-type">5-star Character</div>
+                    </div>
+                </div>
+            </div>
+            <div class="multi-results" id="multi-results">
+                <!-- Itens serão adicionados dinamicamente aqui -->
+            </div>
+            <button class="continue-button" id="continue-button">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis do sistema gacha
+        let pity4Star = 0;
+        let pity5Star = 0;
+        const pity4StarGuarantee = 10;
+        const pity5StarGuarantee = 90;
+        const currentBanner = {
+            name: "Whothesley",
+            rateUp5Star: ["Whothesley"],
+            rateUp4Star: ["Character A", "Character B", "Character C", "Weapon X", "Weapon Y"]
+        };
+
+        // Itens possíveis com imagens de exemplo
+        const items = {
+            "5-star": [
+                { name: "Whothesley", type: "Character", image: "https://via.placeholder.com/100/ffd700/000000?text=5★" },
+                { name: "Diluc", type: "Character", image: "https://via.placeholder.com/100/ffd700/000000?text=5★" },
+                { name: "Jean", type: "Character", image: "https://via.placeholder.com/100/ffd700/000000?text=5★" },
+                { name: "Skyward Harp", type: "Weapon", image: "https://via.placeholder.com/100/ffd700/000000?text=5★" },
+                { name: "Wolf's Gravestone", type: "Weapon", image: "https://via.placeholder.com/100/ffd700/000000?text=5★" }
+            ],
+            "4-star": [
+                { name: "Character A", type: "Character", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Character B", type: "Character", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Character C", type: "Character", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Weapon X", type: "Weapon", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Weapon Y", type: "Weapon", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Sacrificial Sword", type: "Weapon", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "Favonius Bow", type: "Weapon", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" },
+                { name: "The Bell", type: "Weapon", image: "https://via.placeholder.com/100/ff80bf/000000?text=4★" }
+            ],
+            "3-star": [
+                { name: "Cool Steel", type: "Weapon", image: "https://via.placeholder.com/100/80b3ff/000000?text=3★" },
+                { name: "Slingshot", type: "Weapon", image: "https://via.placeholder.com/100/80b3ff/000000?text=3★" },
+                { name: "Emerald Orb", type: "Weapon", image: "https://via.placeholder.com/100/80b3ff/000000?text=3★" },
+                { name: "Debate Club", type: "Weapon", image: "https://via.placeholder.com/100/80b3ff/000000?text=3★" },
+                { name: "Raven Bow", type: "Weapon", image: "https://via.placeholder.com/100/80b3ff/000000?text=3★" }
+            ]
+        };
+
+        // Elementos DOM
+        const wish1Btn = document.getElementById('wish-1');
+        const wish10Btn = document.getElementById('wish-10');
+        const resultModal = document.getElementById('result-modal');
+        const modalContent = document.getElementById('modal-content');
+        const closeModal = document.querySelector('.close-modal');
+        const continueBtn = document.getElementById('continue-button');
+        const singleResult = document.getElementById('single-result');
+        const multiResults = document.getElementById('multi-results');
+        const detailsButton = document.querySelector('.details-button');
+        const darkOverlay = document.getElementById('dark-overlay');
+        const comet = document.getElementById('comet');
+        const cometTail = document.getElementById('comet-tail');
+        const stars = document.getElementById('stars');
+
+        // Event listeners
+        wish1Btn.addEventListener('click', () => doWish(1));
+        wish10Btn.addEventListener('click', () => doWish(10));
+        closeModal.addEventListener('click', closeResultModal);
+        continueBtn.addEventListener('click', closeResultModal);
+        detailsButton.addEventListener('click', () => {
+            alert("Details about the current banner would be shown here.");
+        });
+
+        // Fechar modal ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target === resultModal) {
+                closeResultModal();
+            }
+        });
+
+        // Criar estrelas de fundo
+        function createStars() {
+            stars.innerHTML = '';
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                // Tamanho aleatório
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Posição aleatória
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Opacidade aleatória
+                star.style.opacity = Math.random();
+                
+                stars.appendChild(star);
+            }
+        }
+
+        // Animação do cometa baseada na raridade
+        function playCometAnimation(rarity) {
+            // Configurações baseadas na raridade
+            let color, size, duration;
+            switch(rarity) {
+                case '5-star':
+                    color = 'radial-gradient(circle, rgba(255,215,0,0.9) 0%, rgba(255,215,0,0) 70%)';
+                    size = 1.5;
+                    duration = 1.5;
+                    break;
+                case '4-star':
+                    color = 'radial-gradient(circle, rgba(255,128,191,0.9) 0%, rgba(255,128,191,0) 70%)';
+                    size = 1.2;
+                    duration = 1.2;
+                    break;
+                default:
+                    color = 'radial-gradient(circle, rgba(128,179,255,0.9) 0%, rgba(128,179,255,0) 70%)';
+                    size = 1;
+                    duration = 1;
+            }
+            
+            // Resetar posição
+            comet.style.background = color;
+            comet.style.display = 'block';
+            comet.style.left = '20%';
+            comet.style.top = '-150px';
+            
+            cometTail.style.display = 'block';
+            cometTail.style.left = '20%';
+            cometTail.style.top = '-150px';
+            cometTail.style.background = `linear-gradient(90deg, rgba(255,255,255,0) 0%, ${color.includes('gold') ? 'rgba(255,215,0,0.6)' : color.includes('191') ? 'rgba(255,128,191,0.6)' : 'rgba(128,179,255,0.6)'} 50%, rgba(255,255,255,0) 100%)`;
+            
+            // Mostrar estrelas
+            stars.style.display = 'block';
+            
+            // Animação com GSAP
+            const tl = gsap.timeline();
+            
+            // Animação do cometa
+            tl.to(comet, {
+                scale: size,
+                duration: 0.1,
+                ease: 'power1.out'
+            })
+            .to(comet, {
+                left: '80%',
+                top: '60%',
+                duration: duration,
+                ease: 'power1.in'
+            })
+            .to(comet, {
+                scale: 0,
+                duration: 0.3,
+                ease: 'power2.out'
+            }, `-=${duration * 0.3}`);
+            
+            // Animação da cauda do cometa
+            tl.to(cometTail, {
+                scaleX: 1,
+                duration: 0.1,
+                ease: 'power1.out'
+            }, 0)
+            .to(cometTail, {
+                left: '80%',
+                top: '60%',
+                duration: duration,
+                ease: 'power1.in'
+            }, 0)
+            .to(cometTail, {
+                scaleX: 0,
+                duration: 0.3,
+                ease: 'power2.out'
+            }, `-=${duration * 0.3}`);
+            
+            // Esconder após animação
+            tl.call(() => {
+                comet.style.display = 'none';
+                cometTail.style.display = 'none';
+                stars.style.display = 'none';
+            });
+            
+            return tl;
+        }
+
+        function closeResultModal() {
+            gsap.to(modalContent, {
+                opacity: 0,
+                scale: 0.9,
+                duration: 0.3,
+                ease: 'power2.in',
+                onComplete: () => {
+                    resultModal.style.display = 'none';
+                    darkOverlay.style.display = 'none';
+                }
+            });
+        }
+
+        // Função principal do gacha
+        function doWish(count) {
+            // Desativar botões durante a animação
+            wish1Btn.disabled = true;
+            wish10Btn.disabled = true;
+            
+            // Mostrar overlay escuro
+            darkOverlay.style.display = 'flex';
+            gsap.fromTo(darkOverlay, 
+                { opacity: 0 },
+                { opacity: 1, duration: 0.5 }
+            );
+            
+            // Criar estrelas
+            createStars();
+            
+            // Gerar resultados
+            const results = generateResults(count);
+            
+            // Determinar a maior raridade para a animação do cometa
+            const maxRarity = getMaxRarity(results);
+            
+            // Sequência de animações
+            const masterTL = gsap.timeline({
+                onComplete: () => {
+                    wish1Btn.disabled = false;
+                    wish10Btn.disabled = false;
+                }
+            });
+            
+            // Animação do cometa
+            masterTL.add(playCometAnimation(maxRarity));
+            
+            // Mostrar resultados após o cometa
+            masterTL.call(() => {
+                showResults(results, maxRarity);
+            });
+        }
+
+        function generateResults(count) {
+            const results = [];
+            
+            for (let i = 0; i < count; i++) {
+                pity4Star++;
+                pity5Star++;
+                
+                // Verificar garantias de pity
+                let rarity;
+                if (pity5Star >= pity5StarGuarantee) {
+                    rarity = "5-star";
+                    pity5Star = 0;
+                    pity4Star = 0;
+                } else if (pity4Star >= pity4StarGuarantee) {
+                    rarity = "4-star";
+                    pity4Star = 0;
+                } else {
+                    // Determinar raridade baseada nas probabilidades
+                    const roll = Math.random() * 100;
+                    if (roll < 0.6) { // 0.6% chance para 5-star
+                        rarity = "5-star";
+                        pity5Star = 0;
+                        pity4Star = 0;
+                    } else if (roll < 5.1) { // 4.5% chance para 4-star
+                        rarity = "4-star";
+                        pity4Star = 0;
+                    } else {
+                        rarity = "3-star";
+                    }
+                }
+                
+                // Selecionar item específico
+                let itemPool;
+                if (rarity === "5-star") {
+                    // 50% de chance de ser o rate-up
+                    if (Math.random() < 0.5) {
+                        itemPool = currentBanner.rateUp5Star.map(name => ({
+                            name,
+                            type: "Character",
+                            image: items["5-star"].find(item => item.name === name)?.image || "https://via.placeholder.com/100/ffd700/000000?text=5★"
+                        }));
+                    } else {
+                        itemPool = items["5-star"].filter(item => 
+                            !currentBanner.rateUp5Star.includes(item.name)
+                        );
+                    }
+                } else if (rarity === "4-star") {
+                    // 50% de chance de ser um rate-up
+                    if (Math.random() < 0.5) {
+                        itemPool = currentBanner.rateUp4Star.map(name => ({
+                            name,
+                            type: name.includes("Weapon") ? "Weapon" : "Character",
+                            image: items["4-star"].find(item => item.name === name)?.image || "https://via.placeholder.com/100/ff80bf/000000?text=4★"
+                        }));
+                    } else {
+                        itemPool = items["4-star"].filter(item => 
+                            !currentBanner.rateUp4Star.includes(item.name)
+                        );
+                    }
+                } else {
+                    itemPool = items["3-star"];
+                }
+                
+                const randomIndex = Math.floor(Math.random() * itemPool.length);
+                const item = itemPool[randomIndex];
+                item.rarity = rarity;
+                results.push(item);
+            }
+            
+            return results;
+        }
+
+        function getMaxRarity(results) {
+            if (results.some(item => item.rarity === "5-star")) return "5-star";
+            if (results.some(item => item.rarity === "4-star")) return "4-star";
+            return "3-star";
+        }
+
+        // Mostrar resultados no modal
+        function showResults(results, maxRarity) {
+            // Resetar modal
+            resultModal.style.display = 'flex';
+            modalContent.style.opacity = 0;
+            modalContent.style.transform = 'scale(0.9)';
+            continueBtn.style.opacity = 0;
+            continueBtn.style.transform = 'translateY(20px)';
+            
+            if (results.length === 1) {
+                singleResult.style.display = 'block';
+                multiResults.style.display = 'none';
+                
+                const item = results[0];
+                singleResult.innerHTML = `
+                    <div class="item-result ${item.rarity === '5-star' ? 'rarity-glow-5' : item.rarity === '4-star' ? 'rarity-glow-4' : ''}">
+                        <div class="item-image" style="background-image: url('${item.image}')"></div>
+                        <div class="item-info">
+                            <div class="item-name item-rarity-${item.rarity.charAt(0)}">${item.name}</div>
+                            <div class="item-type">${item.rarity} ${item.type}</div>
+                        </div>
+                    </div>
+                `;
+                
+                // Animação para resultado único
+                gsap.to(modalContent, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.5)'
+                });
+                
+                gsap.to('.item-result', {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.5,
+                    delay: 0.3,
+                    ease: 'back.out(2)'
+                });
+                
+                gsap.to(continueBtn, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.5,
+                    delay: 0.8,
+                    ease: 'power2.out'
+                });
+            } else {
+                singleResult.style.display = 'none';
+                multiResults.style.display = 'grid';
+                multiResults.innerHTML = '';
+                
+                // Ordenar resultados por raridade (5★ primeiro, depois 4★, depois 3★)
+                results.sort((a, b) => {
+                    if (a.rarity === "5-star") return -1;
+                    if (b.rarity === "5-star") return 1;
+                    if (a.rarity === "4-star") return -1;
+                    if (b.rarity === "4-star") return 1;
+                    return 0;
+                });
+                
+                // Adicionar itens ao DOM
+                results.forEach((item, index) => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = `multi-item ${item.rarity === '5-star' ? 'rarity-glow-5' : item.rarity === '4-star' ? 'rarity-glow-4' : ''}`;
+                    itemElement.innerHTML = `
+                        <div class="item-image" style="background-image: url('${item.image}')"></div>
+                        <div class="item-info">
+                            <div class="item-name item-rarity-${item.rarity.charAt(0)}">${item.name}</div>
+                            <div class="item-type">${item.rarity.charAt(0)}★ ${item.type}</div>
+                        </div>
+                    `;
+                    multiResults.appendChild(itemElement);
+                });
+                
+                // Animação para múltiplos resultados
+                gsap.to(modalContent, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.5)'
+                });
+                
+                // Animar cada item com atraso
+                gsap.to('.multi-item', {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.5,
+                    stagger: 0.1,
+                    delay: 0.3,
+                    ease: 'back.out(1.5)'
+                });
+                
+                gsap.to(continueBtn, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.5,
+                    delay: 0.8 + (results.length * 0.05),
+                    ease: 'power2.out'
+                });
+            }
+        }
+
+        // Atualizar timer
+        function updateTimer() {
+            // Implementação do timer pode ser adicionada aqui
+        }
+
+        // Inicializar
+        updateTimer();
+    </script>
+</body>
+</html>

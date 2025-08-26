@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Banners</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Estilos globais (reutilizados do seu banner) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: url('eclipse.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            filter: blur(10px);
+            z-index: -1;
+        }
+
+        .manage-container {
+            width: 100%;
+            max-width: 900px;
+            background-color: rgba(40, 0, 0, 0.85);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(200, 0, 0, 0.7);
+            border: 1px solid #800000;
+            position: relative;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            text-align: center;
+            font-size: 2em;
+            color: #ffcccc;
+            border-bottom: 2px solid #800000;
+            padding-bottom: 15px;
+            margin-bottom: 10px;
+        }
+
+        .banner-preview {
+            width: 100%;
+            min-height: 450px; /* Mantém o tamanho do seu banner original */
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px dashed #a00000;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain; /* Para que a imagem se ajuste sem distorcer */
+            border-radius: 8px;
+        }
+        
+        .upload-area {
+            text-align: center;
+            font-size: 1.2em;
+            color: #ff9999;
+            padding: 20px;
+        }
+
+        .upload-area i {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ffb3b3;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #a00000;
+            background-color: rgba(60, 0, 0, 0.8);
+            color: #ffcccc;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #ff6666;
+            box-shadow: 0 0 5px rgba(255, 102, 102, 0.5);
+        }
+
+        .form-group input[type="file"] {
+            border: none;
+            background-color: transparent;
+            cursor: pointer;
+        }
+
+        .form-group input[type="file"]::-webkit-file-upload-button {
+            visibility: hidden;
+        }
+
+        .form-group input[type="file"]::before {
+            content: 'Escolher arquivo';
+            display: inline-block;
+            background: linear-gradient(to bottom, #d10000, #a00000);
+            color: white;
+            border-radius: 5px;
+            padding: 8px 15px;
+            outline: none;
+            white-space: nowrap;
+            -webkit-user-select: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .form-group input[type="file"]:hover::before {
+            background: linear-gradient(to bottom, #e10000, #b00000);
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to bottom, #4caf50, #2e7d32);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to bottom, #66bb6a, #388e3c);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #1b5e20;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to bottom, #f44336, #d32f2f);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 0 #b71c1c;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(to bottom, #ef5350, #e53935);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="manage-container">
+        <h2 class="header">Gerenciar Banner Atual</h2>
+        
+        <div class="banner-preview" id="banner-preview">
+            <div class="upload-area" id="upload-placeholder">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <p>Arraste e solte uma imagem aqui ou escolha um arquivo</p>
+            </div>
+            <img id="banner-image-preview" src="" alt="Pré-visualização do Banner" style="display: none;">
+        </div>
+
+        <div class="form-section">
+            <div class="form-group">
+                <label for="banner-image">Imagem do Banner</label>
+                <input type="file" id="banner-image" accept="image/*">
+            </div>
+
+            <div class="form-group">
+                <label for="banner-title">Título do Banner</label>
+                <input type="text" id="banner-title" value="Fúria do Eclipse">
+            </div>
+
+            <div class="form-group">
+                <label for="banner-subtitle">Subtítulo do Banner</label>
+                <input type="text" id="banner-subtitle" value="Guts - O Espadachim Negro">
+            </div>
+
+            <div class="form-group">
+                <label for="banner-details">Detalhes do Banner</label>
+                <textarea id="banner-details" rows="4">A cada giro de 10 é garantido pelo menos um personagem de 4 estrelas.
+Evento de 5 estrelas exclusivo, somente durante a duração do banner será possível obter o personagem limitado em seus giros.</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="end-date">Data de Fim do Evento</label>
+                <input type="datetime-local" id="end-date">
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-danger" id="delete-btn">Excluir Banner</button>
+            <button class="btn btn-primary" id="save-btn">Salvar Alterações</button>
+        </div>
+    </div>
+
+    <script>
+        const bannerImageInput = document.getElementById('banner-image');
+        const bannerImagePreview = document.getElementById('banner-image-preview');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+
+        // Carregar a imagem atual (se existir)
+        const currentBannerImage = 'image.png'; // Substitua com o caminho dinâmico da imagem atual
+        if (currentBannerImage) {
+            bannerImagePreview.src = currentBannerImage;
+            bannerImagePreview.style.display = 'block';
+            uploadPlaceholder.style.display = 'none';
+        }
+
+        // Pré-visualizar a imagem ao escolher um novo arquivo
+        bannerImageInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    bannerImagePreview.src = e.target.result;
+                    bannerImagePreview.style.display = 'block';
+                    uploadPlaceholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Adicionar eventos para arrastar e soltar
+        const bannerPreviewArea = document.getElementById('banner-preview');
+        bannerPreviewArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            bannerPreviewArea.style.borderColor = '#ff6666';
+        });
+
+        bannerPreviewArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            bannerPreviewArea.style.borderColor = '#a00000';
+        });
+
+        bannerPreviewArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bannerPreviewArea.style.borderColor = '#a00000';
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                bannerImageInput.files = files;
+                const changeEvent = new Event('change');
+                bannerImageInput.dispatchEvent(changeEvent);
+            }
+        });
+
+        // Evento do botão Salvar
+        document.getElementById('save-btn').addEventListener('click', () => {
+            const title = document.getElementById('banner-title').value;
+            const subtitle = document.getElementById('banner-subtitle').value;
+            const details = document.getElementById('banner-details').value;
+            const endDate = document.getElementById('end-date').value;
+
+            // Aqui você faria a chamada para a API ou o backend para salvar os dados
+            console.log('Dados a serem salvos:', {
+                title,
+                subtitle,
+                details,
+                endDate,
+                image: bannerImageInput.files[0]
+            });
+            alert('Banner salvo com sucesso!');
+        });
+
+        // Evento do botão Excluir
+        document.getElementById('delete-btn').addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja excluir este banner? Esta ação não pode ser desfeita.')) {
+                // Aqui você faria a chamada para o backend para excluir o banner
+                console.log('Excluindo banner...');
+                alert('Banner excluído!');
+                // Resetar a página
+                location.reload();
+            }
+        });
+
+    </script>
+</body>
+</html>

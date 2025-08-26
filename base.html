@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abertura de Caixa</title>
+    <style>
+        /* ======== SEU ESTILO BASE ======== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a1a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            overflow: hidden;
+            background-image: url("backroleta.png");
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        body::before{
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            filter: brightness(0.9);
+            z-index: -1;
+
+        }
+
+    h1 {
+    color: #ff0000;
+    text-shadow: 
+        0 0 5px rgba(255, 0, 0, 0.8),
+        0 0 10px rgba(255, 50, 50, 0.6),
+        0 0 15px rgba(255, 100, 100, 0.4),
+        0 0 20px rgba(255, 150, 150, 0.2);
+    font-size: 3em;
+    margin-bottom: 30px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    position: relative;
+    display: inline-block;
+    padding: 0 20px;
+    animation: glow 2s ease-in-out infinite alternate;
+    margin-top: 20px;
+}
+
+h1:before, h1:after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 50px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #ff0000);
+}
+
+h1:before {
+    left: -50px;
+}
+
+h1:after {
+    right: -50px;
+    background: linear-gradient(90deg, #ff0000, transparent);
+}
+
+@keyframes glow {
+    from {
+        text-shadow: 
+            0 0 5px rgba(255, 0, 0, 0.8),
+            0 0 10px rgba(255, 50, 50, 0.6),
+            0 0 15px rgba(255, 100, 100, 0.4);
+    }
+    to {
+        text-shadow: 
+            0 0 10px rgba(255, 0, 0, 0.8),
+            0 0 20px rgba(255, 50, 50, 0.6),
+            0 0 30px rgba(255, 100, 100, 0.4),
+            0 0 40px rgba(255, 150, 150, 0.2);
+    }
+}
+        .roulette-container {
+            width: 100%;
+            max-width: 1300px;
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #333;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            margin-bottom: 60px;
+               /* Mantendo a estrutura original com melhorias */
+            background-color: #171717;
+            color: #ffffff;
+            border-radius: 8px;
+             padding: 25px;
+             max-width: 10000px;
+           
+    
+    /* Aprimoramentos visuais sutis */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    
+    /* Transição suave para interações */
+    transition: all 0.3s ease;
+        }
+
+.center-arrow {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-bottom: 200px solid #ff0000;
+    z-index: 10;
+    margin-top: 60px;
+    
+    /* Melhorias adicionadas */
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.95;
+}
+
+/* Efeito hover sutil */
+.center-arrow:hover {
+    border-bottom-color: #ff3333;
+    transform: translateX(-50%) translateY(-3px);
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.25));
+}
+
+/* Efeito de clique */
+.center-arrow:active {
+    transform: translateX(-50%) translateY(1px);
+    transition: all 0.1s ease;
+}
+
+/* Versão alternativa para sucesso */
+.center-arrow.success {
+    border-bottom-color: #4CAF50;
+    filter: drop-shadow(0 4px 6px rgba(76, 175, 80, 0.3));
+}
+
+/* Animação de pulsação opcional */
+@keyframes arrow-pulse {
+    0% { opacity: 0.95; }
+    50% { opacity: 0.7; }
+    100% { opacity: 0.95; }
+}
+
+.center-arrow.pulse {
+    animation: arrow-pulse 2s infinite ease-in-out;
+}
+
+/* Adaptação responsiva */
+@media (max-width: 768px) {
+    .center-arrow {
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-bottom: 150px solid #ff0000;
+        margin-top: 40px;
+    }
+}
+
+        .roulette {
+            display: flex;
+            position: relative;
+            left: 0;
+            top: 0;
+            transform: translateX(0);
+            /* Transição desativada: usamos RAF para a desaceleração realista */
+            transition: none;
+            filter: blur(0px);
+        }
+        
+        .roulette.spinning { /* Mantém só o motion blur nos itens */ }
+
+        .roulette.spinning .item {
+            animation: motionBlur 0.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes motionBlur {
+            from { filter: blur(0); }
+            to { filter: blur(5px); }
+        }
+
+        .item {
+            width: 180px;
+            height: 160px;
+            margin: 0 5px;
+            background-color: #222;
+            border: 3px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .item:hover {
+            transform: scale(1.05);
+        }
+
+        .item img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+        }
+
+        .item .name {
+            margin-top: 10px;
+            font-size: 0.9em;
+            text-align: center;
+            color: #ccc;
+        }
+        
+        .item.winning {
+            animation: glow 1.5s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 10px 5px var(--item-color-start); }
+            to { box-shadow: 0 0 20px 10px var(--item-color-end); }
+        }
+
+        .rarity-1, .rarity-2, .rarity-3 {
+            border-color: #4b69ff;
+            box-shadow: 0 0 15px rgba(75, 105, 255, 0.5);
+        }
+
+        .rarity-4 {
+            border-color: #b503b8;
+            box-shadow: 0 0 15px rgba(181, 3, 184, 0.5);
+        }
+
+        .rarity-5 {
+            border-color: #ffc200;
+            box-shadow: 0 0 15px rgba(255, 194, 0, 0.5);
+        }
+
+        .rarity-6 {
+            border-image-source: linear-gradient(45deg, red, rgb(116, 22, 22), rgb(0, 0, 0), rgb(128, 0, 0), rgb(151, 40, 40), rgb(75, 1, 1), rgb(15, 1, 15));
+            border-image-slice: 1;
+            box-shadow: 0 0 20px rgba(133, 1, 1, 0.8);
+        }
+
+        .button-ultimate {
+    /* Estilo base aprimorado */
+    background: linear-gradient(145deg, #ff1a1a, #e60000);
+    color: #fff;
+    border: none;
+    padding: 20px 45px;
+    font-size: 1.3em;
+    font-weight: 800;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);  
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.08);
+    
+    /* Efeitos de texto */
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    
+    /* Borda sutil */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Efeito hover espetacular */
+.button-ultimate:hover:not(:disabled) {
+    background: linear-gradient(145deg, #ff3333, #ff0000);
+    box-shadow: 0 10px 20px rgba(255, 0, 0, 0.3), 
+                0 6px 6px rgba(255, 0, 0, 0.2);
+    transform: translateY(-2px);
+    letter-spacing: 2px;
+}
+
+/* Efeito de clique satisfatório */
+.button-ultimate:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 4px rgba(255, 0, 0, 0.3);
+    transition: all 0.1s ease;
+}
+
+/* Estado desabilitado elegante */
+.button-ultimate:disabled {
+    background: linear-gradient(145deg, #555, #333);
+    color: #aaa;
+    cursor: not-allowed;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+/* Efeito de brilho sutil */
+.button-ultimate::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 200%;
+    height: 200%;
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(30deg);
+    transition: all 0.7s ease;
+}
+
+.button-ultimate:hover::after {
+    left: 100%;
+}
+
+/* Efeito de pulso para atenção */
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 50, 50, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 50, 50, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 50, 50, 0); }
+}
+
+.button-ultimate.pulse-effect {
+    animation: pulse 1.5s infinite;
+}
+
+/* Versão alternativa para sucesso */
+.button-ultimate.success {
+    background: linear-gradient(145deg, #4CAF50, #2E7D32);
+}
+
+.button-ultimate.success:hover:not(:disabled) {
+    background: linear-gradient(145deg, #66BB6A, #388E3C);
+    box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3), 
+                0 6px 6px rgba(76, 175, 80, 0.2);
+}
+
+        /* Este container continua no DOM, mas não será mais usado para o anúncio */
+        .result-container { display:none; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ======== MODAL CHAMATIVA ======== */
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            background: rgba(0,0,0,0.85);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .35s ease, visibility .35s ease;
+            z-index: 9999;
+        }
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-dialog {
+            position: relative;
+            width: min(520px, 90vw);
+            padding: 28px 24px 18px;
+            border-radius: 18px;
+            background: rgba(15,15,15,0.9);
+            border: 1px solid rgba(255,255,255,0.08);
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.25), 0 0 120px rgba(255, 0, 0, 0.15);
+            transform: scale(0.85);
+            animation: modalIn .35s ease forwards;
+            overflow: hidden;
+        }
+        @keyframes modalIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .celebration {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            display: grid;
+            place-items: center;
+            overflow: visible;
+        }
+
+        /* Brilho giratório atrás do item */
+        .glow-circle {
+            position: absolute;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            background: conic-gradient(
+                from 0deg,
+                #bb0808, #6c0033, #3e0000, #981818, #511212
+            );
+            filter: blur(28px) saturate(1.2);
+            opacity: 0.85;
+            animation: spin 6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Anel pulsante */
+        .pulse-ring {
+            position: absolute;
+            width: 280px; height: 280px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.867);
+            animation: pulse 2.2s ease-out infinite;
+        }
+        @keyframes pulse {
+            0%   { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.65); }
+            70%  { box-shadow: 0 0 0 35px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+
+        /* Imagem do item */
+        #rewardImage {
+            position: relative;
+            width: 220px; height: 220px;
+            object-fit: contain;
+            z-index: 3;
+            filter: drop-shadow(0 10px 22px rgba(0,0,0,0.85));
+            animation: popIn .45s ease both;
+            margin-top: 65px;
+        }
+        @keyframes popIn {
+            from { transform: scale(.6); opacity: 0; }
+            to   { transform: scale(1);  opacity: 1; }
+        }
+
+        /* Texto do item */
+        .reward-text {
+            position: relative;
+            margin-top: 6px;
+            font-size: 1.1rem;
+            text-align: center;
+            z-index: 3;
+            opacity: .95;
+        }
+        .reward-title {
+            font-size: 30px;
+            margin: 8px 0 4px;
+        }
+
+        /* Botão fechar */
+        .close-btn {
+            margin-top: 14px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(90deg, #ff0000, #ff0026);
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            transition: transform .12s ease, filter .12s ease;
+        }
+        .close-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+        /* Partículas (confetes) */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .particle {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: var(--sz, 8px); height: var(--sz, 8px);
+            background: var(--col, #ff0000);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            animation: burst var(--dur, 1s) ease-out forwards;
+        }
+        @keyframes burst {
+            0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.7) rotate(0deg); }
+            80%  { opacity: 1; }
+            100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--rot, 180deg)); }
+        }
+    </style>
+</head>
+  <h1>ABERTURA DE CAIXA</h1>
+<body>
+
+  
+
+    <div class="roulette-container">
+        <div class="center-arrow"></div>
+        <div class="roulette" id="roulette"></div>
+    </div>
+    
+    <button class="button-ultimate"  id="spinButton">GIRAR ROLETA</button>
+    
+    <!-- Mantido no DOM, porém não usado mais para exibir o resultado -->
+    <div class="result-container" id="result-container"></div>
+
+    <!-- ======== MODAL ======== -->
+    <div class="modal" id="rewardModal" aria-hidden="true">
+        <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="rewardTitle">
+            <div class="celebration">
+                <div class="glow-circle"></div>
+                <div class="pulse-ring"></div>
+                <div class="particles" id="particles"></div>
+                <img id="rewardImage" alt="Item recebido">
+                <div class="reward-text">
+                    <div class="reward-title" id="rewardTitle">🎉 Parabéns! Você ganhou! 🎉</div>
+                    <div id="rewardSubtitle"></div>
+                </div>
+            </div>
+            <button class="close-btn" id="closeModal">OK</button>
+        </div>
+    </div>
+    
+    <script>
+        // -------------------------
+        // Dados / Configuração
+        // -------------------------
+        const allItems = [
+            { name: "Lostvayne", image: "lost.png", rarity: 1 },
+            { name: "Chapéu de palha", image: "lufy.png", rarity: 2 },
+            { name: "Dragon Slayer", image: "sguts.png", rarity: 3 },
+            { name: "Yoru", image: "yoru.png", rarity: 4 },
+            { name: "Grimório de 5 trevos", image: "astaa.png", rarity: 5 },
+            { name: "Flecha de Réquiem", image: "req.png", rarity: 6 },
+        ];
+
+        const rarityMap = {
+            1: { class: 'rarity-1', color: '#4b69ff', name: "Comum" },
+            2: { class: 'rarity-2', color: '#4b69ff', name: "Incomum" },
+            3: { class: 'rarity-3', color: '#4b69ff', name: "Raro" },
+            4: { class: 'rarity-4', color: '#b503b8', name: "Épico" },
+            5: { class: 'rarity-5', color: '#ffc200', name: "Lendário" },
+            6: { class: 'rarity-6', color: 'linear-gradient(45deg, red, orange, yellow, green, blue, indigo, violet)', name: "Mítico" }
+        };
+
+        const rarityWeights = { 1: 40, 2: 30, 3: 15, 4: 10, 5: 4, 6: 1 };
+
+        const roulette = document.getElementById('roulette');
+        const spinButton = document.getElementById('spinButton');
+        const resultContainer = document.getElementById('result-container'); // não será usado
+
+        // Modal refs
+        const rewardModal = document.getElementById('rewardModal');
+        const rewardImage = document.getElementById('rewardImage');
+        const rewardSubtitle = document.getElementById('rewardSubtitle');
+        const closeModalBtn = document.getElementById('closeModal');
+        const particlesEl = document.getElementById('particles');
+
+        let isSpinning = false;
+        let currentSequence = []; // sequência embaralhada usada na faixa (repetida)
+        const REPEATS = 200;
+
+        // -------------------------
+        // Utilitários
+        // -------------------------
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex !== 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function selectWinningItem() {
+            const weighted = [];
+            allItems.forEach(item => {
+                for (let i = 0; i < (rarityWeights[item.rarity] || 1); i++) {
+                    weighted.push(item);
+                }
+            });
+            return weighted[Math.floor(Math.random() * weighted.length)];
+        }
+
+        // -------------------------
+        // Construção da faixa
+        // -------------------------
+        function populateRoulette() {
+            roulette.innerHTML = '';
+            // Guardar a sequência embaralhada REAL usada em cada repetição
+            currentSequence = shuffle([...allItems]);
+
+            for (let i = 0; i < REPEATS; i++) {
+                currentSequence.forEach((item) => {
+                    const itemElement = document.createElement('div');
+                    itemElement.className = `item ${rarityMap[item.rarity].class}`;
+                    itemElement.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}">
+                        <div class="name">${item.name}</div>
+                    `;
+                    // dados para conferência/diagnóstico
+                    itemElement.dataset.name = item.name;
+                    itemElement.dataset.rarity = item.rarity;
+                    roulette.appendChild(itemElement);
+                });
+            }
+        }
+
+        // -------------------------
+        // Física da roleta (RAF)
+        // -------------------------
+        function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+        // Garante pegar o item que ficou sob a seta (fallback geométrico)
+        function indexUnderArrow() {
+            const items = Array.from(document.querySelectorAll('.roulette .item'));
+            const container = document.querySelector('.roulette-container');
+            const arrowX = container.getBoundingClientRect().left + container.offsetWidth / 2;
+
+            let bestIdx = 0;
+            let bestDist = Infinity;
+            items.forEach((el, idx) => {
+                const r = el.getBoundingClientRect();
+                const centerX = r.left + r.width / 2;
+                const d = Math.abs(centerX - arrowX);
+                if (d < bestDist) {
+                    bestDist = d;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        }
+
+        // -------------------------
+        // Lógica do giro
+        // -------------------------
+        function spinRoulette() {
+            if (isSpinning) return;
+            isSpinning = true;
+            spinButton.disabled = true;
+
+            // (antigo) limpar container de resultado - não usamos mais
+            resultContainer.classList.remove('show');
+            resultContainer.innerHTML = '';
+
+            // Reconstrói a faixa a cada giro
+            populateRoulette();
+
+            // Limpa estado visual anterior
+            const prev = document.querySelector('.roulette .item.winning');
+            if (prev) {
+                prev.classList.remove('winning');
+                prev.style.setProperty('--item-color-start', 'transparent');
+                prev.style.setProperty('--item-color-end', 'transparent');
+            }
+
+            // Item sorteado por probabilidade
+            let winningItem = selectWinningItem();
+
+            // Índice do item sorteado na SEQUÊNCIA embaralhada
+            const itemsPerRep = currentSequence.length; // == allItems.length
+            const idxInSequence = currentSequence.findIndex(i => i.name === winningItem.name && i.rarity === winningItem.rarity);
+
+            // Escolhe uma repetição "no meio" para giro longo
+            const winningRepetition = Math.floor(Math.random() * (REPEATS - 20)) + 10; // [10..REPEATS-10]
+            const targetIndex = (winningRepetition * itemsPerRep) + idxInSequence;
+
+            // Medidas
+            const rouletteItems = document.querySelectorAll('.roulette .item');
+            const first = rouletteItems[0];
+            const comp = window.getComputedStyle(first);
+            const marginLeft = parseFloat(comp.marginLeft) || 0;
+            const marginRight = parseFloat(comp.marginRight) || 0;
+            const itemWidth = first.offsetWidth + marginLeft + marginRight;
+
+            const container = document.querySelector('.roulette-container');
+            const containerCenter = container.offsetWidth / 2;
+
+            // Posição final: centro do item alinhado ao centro do container (seta)
+            const finalPosition = (itemWidth * targetIndex) - (containerCenter - itemWidth / 2);
+
+            // Reset e preparar animação
+            roulette.classList.add('spinning');     // ativa motion blur nos itens
+            roulette.style.transition = 'none';     // animação por RAF
+            roulette.style.transform = 'translateX(0px)';
+            roulette.style.filter = 'blur(6px)';    // começa com blur mais forte
+
+            // Duração variável para parecer natural
+            const distance = finalPosition;
+            const duration = Math.max(4500, Math.min(7500, distance * 0.004)); // ~4–7.5s
+
+            const start = performance.now();
+
+            function step(now) {
+                const t = Math.min(1, (now - start) / duration);
+                const eased = easeOutCubic(t);
+                const x = distance * eased;
+
+                roulette.style.transform = `translateX(-${x}px)`;
+                // Blur diminui com o tempo
+                roulette.style.filter = `blur(${(1 - eased) * 6}px)`;
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    finishSpin();
+                }
+            }
+
+            requestAnimationFrame(step);
+
+            function finishSpin() {
+                // Remover efeito de rotação
+                roulette.classList.remove('spinning');
+                roulette.style.filter = 'blur(0)';
+
+                // Segurança: conferir qual item realmente ficou sob a seta
+                const visualIndex = indexUnderArrow();
+                let winnerElement = rouletteItems[visualIndex];
+
+                // Se por algum motivo a indexação prevista divergir, ajusta o "anunciado" para o visual
+                if (visualIndex !== targetIndex && winnerElement) {
+                    winningItem = {
+                        name: winnerElement.dataset.name,
+                        image: winnerElement.querySelector('img')?.src || '',
+                        rarity: Number(winnerElement.dataset.rarity)
+                    };
+                } else {
+                    winnerElement = rouletteItems[targetIndex];
+                }
+
+                // Sinalizar item vencedor e brilho por raridade
+                if (winnerElement) {
+                    winnerElement.classList.add('winning');
+                    const winnerColor = rarityMap[winningItem.rarity].color;
+                    if (winningItem.rarity === 6) {
+                        winnerElement.style.setProperty('--item-color-start', 'rgba(255, 0, 255, 0.5)');
+                        winnerElement.style.setProperty('--item-color-end', 'rgba(255, 0, 255, 1)');
+                    } else {
+                        winnerElement.style.setProperty('--item-color-start', winnerColor + '50');
+                        winnerElement.style.setProperty('--item-color-end', winnerColor);
+                    }
+                }
+
+                // Em vez de exibir embaixo, abrimos a modal chamativa
+                showModal(winningItem);
+
+                isSpinning = false;
+                // Mantemos o botão habilitado para o usuário poder fechar a modal e girar de novo
+                spinButton.disabled = false;
+            }
+        }
+
+        // -------------------------
+        // Modal chamativa
+        // -------------------------
+        function showModal(item) {
+            // Preenche a imagem e textos
+            rewardImage.src = item.image;
+            const rarityInfo = rarityMap[item.rarity];
+            rewardSubtitle.textContent = `${item.name} — ${item.rarity}★ (${rarityInfo.name})`;
+
+            // Limpa partículas anteriores e gera novas
+            particlesEl.innerHTML = '';
+            spawnParticles(particlesEl, 120); // quantidade de partículas
+
+            // Aplica tonalidade por raridade (usando outline do dialog)
+            const dialog = rewardModal.querySelector('.modal-dialog');
+            dialog.style.boxShadow =
+                item.rarity >= 5
+                    ? '0 0 60px rgba(255, 194, 0, 0.45), 0 0 140px rgba(255, 0, 255, 0.2)'
+                    : '0 0 45px rgba(75, 105, 255, 0.35), 0 0 100px rgba(0, 0, 0, 0.25)';
+
+            // Abre a modal
+            rewardModal.classList.add('show');
+            rewardModal.setAttribute('aria-hidden', 'false');
+
+            // Fechar: botão, overlay (clique fora) e ESC
+            const onOverlayClick = (e) => {
+                if (e.target === rewardModal) closeModal();
+            };
+            rewardModal.addEventListener('click', onOverlayClick, { once: true });
+
+            const onEsc = (e) => { if (e.key === 'Escape') closeModal(); };
+            document.addEventListener('keydown', onEsc, { once: true });
+
+            // Botão fechar
+            closeModalBtn.onclick = closeModal;
+
+            function closeModal() {
+                rewardModal.classList.remove('show');
+                rewardModal.setAttribute('aria-hidden', 'true');
+            }
+        }
+
+        // Gera partículas com direção aleatória (explosão)
+        function spawnParticles(container, count = 100) {
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('span');
+                p.className = 'particle';
+
+                // Direção aleatória radial
+                const angle = Math.random() * Math.PI * 2;
+                const radius = 120 + Math.random() * 180; // até ~300px
+                const dx = Math.cos(angle) * radius;
+                const dy = Math.sin(angle) * radius;
+
+                // Tamanho, duração e rotação aleatórios
+                const size = 6 + Math.random() * 8;
+                const dur = 0.8 + Math.random() * 0.9;
+                const rot = (Math.random() * 720 - 360) + 'deg';
+
+                // Cores (dourado + tons quentes e alguns frios pra contraste)
+                const colors = ['#ffd700', '#ffae00', '#ff7a00', '#ff00ff', '#00e5ff', '#ffffff'];
+                const col = colors[Math.floor(Math.random() * colors.length)];
+
+                p.style.setProperty('--dx', dx + 'px');
+                p.style.setProperty('--dy', dy + 'px');
+                p.style.setProperty('--sz', size + 'px');
+                p.style.setProperty('--dur', dur + 's');
+                p.style.setProperty('--rot', rot);
+                p.style.setProperty('--col', col);
+
+                container.appendChild(p);
+            }
+        }
+
+        // Inicializa
+        populateRoulette();
+        spinButton.addEventListener('click', spinRoulette);
+    </script>
+</body>
+</html>
